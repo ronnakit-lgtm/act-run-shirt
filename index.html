@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบรับเสื้อ & BIB · ACT Run for Teacher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">ACT</span>
+        <span>ACT RUN FOR TEACHER<strong>ระบบรับเสื้อ &amp; BIB</strong></span>
+      </div>
+      <nav id="tabs" hidden>
+        <button data-view="pickup" class="tab active">จุดรับเสื้อ</button>
+        <button data-view="stock" class="tab">สต็อกเสื้อ</button>
+        <button data-view="history" class="tab">ประวัติ</button>
+        <button data-view="tools" class="tab">เครื่องมือ</button>
+      </nav>
+      <div class="actions" id="session" hidden>
+        <span class="sync" id="sync"><i></i><span>กำลังเชื่อมต่อ…</span></span>
+        <button class="chip" id="stationBtn" title="เปลี่ยนชื่อจุด"></button>
+        <button class="text-button" id="logoutBtn">ออกจากระบบ</button>
+      </div>
+    </div>
+    <div class="setup-banner" id="setupBanner" hidden>
+      ยังไม่ได้ตั้ง PIN · ใครเปิดลิงก์ก็เข้าได้ ตั้ง PIN ได้ที่แท็บ <b>เครื่องมือ</b> ก่อนใช้ข้อมูลจริง
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- เข้าระบบ -->
+    <section id="view-login" class="view login">
+      <div class="card login-card">
+        <p class="eyebrow">ACT RUN FOR TEACHER</p>
+        <h1>จุดรับเสื้อ &amp; BIB</h1>
+        <form id="loginForm">
+          <label>ชื่อจุด / โต๊ะ
+            <input id="loginStation" required placeholder="เช่น โต๊ะ 1" autocomplete="off">
+          </label>
+          <label>PIN
+            <input id="loginPin" type="password" inputmode="numeric" placeholder="ถ้ายังไม่ได้ตั้ง PIN ให้เว้นว่าง" autocomplete="current-password">
+          </label>
+          <button class="button big" type="submit">เข้าใช้งาน ↗</button>
+          <p class="error" id="loginError"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- จุดรับเสื้อ -->
+    <section id="view-pickup" class="view pickup" hidden>
+      <div class="pane search-pane">
+        <div class="searchbox">
+          <input id="q" placeholder="ค้นหา: BIB · รหัสนักเรียน · เลขบัตร 13 หลัก · ชื่อ · เบอร์ · ห้อง (ม.2/3)" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </div>
+        <div class="hint-row" id="searchHint">
+          <span><kbd>↑</kbd><kbd>↓</kbd> เลือก</span><span><kbd>Enter</kbd> ใส่ตะกร้า</span>
+          <span><kbd>Shift</kbd>+<kbd>Enter</kbd> ทั้งครอบครัว</span><span><kbd>Esc</kbd> ล้าง</span>
+        </div>
+        <div id="results" class="results"></div>
+      </div>
+
+      <aside class="pane basket-pane">
+        <div class="basket-head">
+          <h2>ตะกร้ารับเสื้อ <span id="basketCount" class="count">0</span></h2>
+          <button class="text-button" id="clearBasket">ล้างตะกร้า</button>
+        </div>
+        <div id="familyHint"></div>
+        <div id="basket" class="basket"></div>
+        <div id="pickList" class="picklist"></div>
+        <div class="confirm-box" id="confirmBox">
+          <div class="mode-row">
+            <button class="button mode" id="selfBtn"><kbd>F1</kbd> มารับเอง</button>
+            <button class="button outline mode" id="proxyBtn"><kbd>F2</kbd> รับแทน</button>
+          </div>
+          <form id="proxyForm" hidden>
+            <div class="grid2">
+              <label>ชื่อเล่นคนมารับ<input id="proxyNick" autocomplete="off"></label>
+              <label>เบอร์มือถือคนมารับ<input id="proxyPhone" inputmode="tel" maxlength="12" autocomplete="off"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="proxyCopy"> ได้รับสำเนาบัตรของเจ้าของ + เห็นบัตรคนมารับแล้ว</label>
+            <button class="button big" type="submit">ยืนยันรับแทน <kbd>Enter</kbd></button>
+          </form>
+        </div>
+      </aside>
+    </section>
+
+    <!-- สต็อก -->
+    <section id="view-stock" class="view" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div id="shortages"></div>
+      <div class="stock-tools admin-only">
+        <form id="deliveryForm" class="card inline-form">
+          <h3>บันทึกของเข้าจากโรงงาน</h3>
+          <select id="delType" required></select>
+          <select id="delSize" required></select>
+          <input id="delQty" type="number" required placeholder="จำนวน (ติดลบ = ตัดออก)">
+          <input id="delNote" placeholder="หมายเหตุ เช่น ล็อต 2">
+          <button class="button" type="submit">บันทึก</button>
+        </form>
+      </div>
+      <div class="row-between">
+        <h2>สต็อกตามประเภทเสื้อ × ไซซ์</h2>
+        <button class="button outline compact" onclick="window.print()">พิมพ์ / ใบสั่งผลิต</button>
+      </div>
+      <div id="stockTables"></div>
+      <h2 class="mt">ประวัติของเข้า</h2>
+      <div id="deliveries"></div>
+    </section>
+
+    <!-- ประวัติ -->
+    <section id="view-history" class="view" hidden>
+      <div class="row-between">
+        <h2>ประวัติล่าสุด</h2>
+        <input id="historyFilter" placeholder="กรอง BIB / ชื่อ / โต๊ะ">
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- เครื่องมือ -->
+    <section id="view-tools" class="view tools" hidden>
+      <div class="card">
+        <h3>ใบแพ็กของล่วงหน้า</h3>
+        <p class="muted">พิมพ์รายชื่อคนที่ยังไม่รับ เรียงตามไซซ์ ไว้แพ็กถุง/กล่องก่อนวันแจก</p>
+        <div class="inline-form">
+          <select id="packBy">
+            <option value="room">แยกตามห้องเรียน</option>
+            <option value="type">แยกตามประเภทเสื้อ</option>
+            <option value="account">แยกตามบัญชีผู้สมัคร (ครอบครัว)</option>
+          </select>
+          <input id="packFilter" placeholder="กรอง เช่น ม.2 หรือ 5K (เว้นว่าง = ทั้งหมด)">
+          <button class="button" id="packBtn">สร้างใบแพ็ก</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>ส่งออกข้อมูล</h3>
+        <p class="muted">ไฟล์ CSV เปิดด้วย Excel ได้ (เลขบัตรแสดงแค่ 4 ตัวท้าย) ใช้สำรองข้อมูลหรือเมื่อเน็ตล่ม</p>
+        <button class="button outline" id="exportBtn">ดาวน์โหลดรายชื่อ + สถานะรับเสื้อ</button>
+      </div>
+      <div class="card admin-only">
+        <h3>นำเข้ารายชื่อนักวิ่ง</h3>
+        <p class="muted">ไฟล์ CSV ตามแม่แบบ · คอลัมน์ shirt_type ใช้ 3K / 5K / 10K / FANCY / VIP · size ใช้ 110 120 2XS XS S M L XL 2XL 3XL 4XL 5XL</p>
+        <div class="inline-form">
+          <button class="button outline" id="templateBtn">ดาวน์โหลดแม่แบบ</button>
+          <input type="file" id="importFile" accept=".csv,text/csv">
+          <label class="check"><input type="checkbox" id="importReplace"> ล้างรายชื่อเดิมก่อน</label>
+          <button class="button" id="importBtn">นำเข้า</button>
+        </div>
+        <pre id="importResult" class="muted"></pre>
+      </div>
+      <div class="card admin-only">
+        <h3>ตั้ง / เปลี่ยน PIN</h3>
+        <form id="pinForm" class="inline-form">
+          <input id="newAdminPin" type="password" placeholder="PIN แอดมิน (อย่างน้อย 6 ตัว)" autocomplete="new-password">
+          <input id="newStaffPin" type="password" placeholder="PIN เจ้าหน้าที่ (อย่างน้อย 4 ตัว)" autocomplete="new-password">
+          <button class="button" type="submit">บันทึก PIN</button>
+        </form>
+        <p class="muted">เจ้าหน้าที่: ค้นหา รับเสื้อ เปลี่ยนไซซ์ ยกเลิกได้ภายใน 10 นาที · แอดมิน: ทำได้ทุกอย่าง</p>
+      </div>
+      <div class="card admin-only">
+        <h3>งาน</h3>
+        <form id="eventForm" class="inline-form">
+          <input id="eventName" placeholder="ชื่องาน">
+          <button class="button outline" type="submit" data-act="rename">เปลี่ยนชื่องาน</button>
+          <button class="button outline danger-btn" type="button" id="newEventBtn">เริ่มงานปีใหม่</button>
+        </form>
+        <p class="muted">เริ่มงานปีใหม่ = ข้อมูลปีเก่าเก็บไว้ในฐานข้อมูล แต่ไม่แสดง แล้วนำเข้ารายชื่อชุดใหม่</p>
+      </div>
+    </section>
+
+    <section id="view-print" class="print-area"></section>
+  </main>
+
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="success" class="success" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

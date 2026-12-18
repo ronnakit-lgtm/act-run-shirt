@@ -1,0 +1,13 @@
+# เรียกฐานข้อมูลทุก 3 วัน กัน Supabase แพ็กเกจฟรีพักโปรเจกต์เมื่อไม่มีคนใช้ 7 วัน
+name: keep-supabase-awake
+on:
+  schedule:
+    - cron: '0 3 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST "https://bbstwaukqoihalknxvqs.supabase.co/rest/v1/rpc/rs_ping" \
+            -H "apikey: sb_publishable_pWZQk741zWDsYKTizW472A_ivHwsCoM" -H "Content-Type: application/json" -d '{}'
