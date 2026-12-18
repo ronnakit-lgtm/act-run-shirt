@@ -43,6 +43,8 @@
   const accKey = (r) => (r.acc || r.accph) ? `${r.acc || ''}|${r.accph || ''}` : null;
   const typeName = (c) => (S.types.find((t) => t.code === c) || {}).name || c;
   const typeBadge = (c) => `<span class="type t-${esc(c)}">${esc(c)}</span>`;
+  const SHIRT_IMG = { '3K': '3km.png', '5K': '5km.png', '10K': '10km.png', FANCY: 'fancy.png', VIP: 'vip.png' };
+  const shirtImg = (c, cls = 'shirt') => SHIRT_IMG[c] ? `<img class="${cls}" src="assets/img/${SHIRT_IMG[c]}" alt="เสื้อ ${esc(c)}" loading="lazy">` : '';
   const fmtTime = (iso) => iso ? new Date(iso).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   const fmtClock = (iso) => iso ? new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
   const isAdmin = () => S.role === 'admin' || S.role === 'setup';
@@ -63,6 +65,7 @@
   }
 
   function modal(html, onMount) {
+    $('#modalCard').className = 'modal-card';
     $('#modalCard').innerHTML = html;
     $('#modal').hidden = false;
     onMount && onMount($('#modalCard'));
@@ -101,7 +104,14 @@
   }
 
   // ---------- login ----------
+  $('#loginShirts').innerHTML = Object.keys(SHIRT_IMG).map((c) => `<figure>${shirtImg(c)}<figcaption>${typeBadge(c)}</figcaption></figure>`).join('');
   $('#loginStation').value = S.station || 'โต๊ะ 1';
+
+  $('#sizeChartBtn').addEventListener('click', () => modal(`<h2>ตารางไซซ์เสื้อ (นิ้ว)</h2>    <table><thead><tr><th>ไซซ์</th>${S.sizes.map((s) => `<th>${esc(s.code)}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>รอบอก</td>${S.sizes.map((s) => `<td>${esc(s.chest)}</td>`).join('')}</tr>
+      <tr><td>ความยาว</td>${S.sizes.map((s) => `<td>${esc(s.length)}</td>`).join('')}</tr></tbody></table>
+    <div class="actions"><button class="button compact" onclick="document.getElementById('modal').hidden=true" autofocus>ปิด</button></div>`,
+    (el) => el.classList.add('wide')));
   $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('#loginError').textContent = '';
@@ -254,7 +264,7 @@
       ? `<span class="badge-done">✓ รับแล้ว ${fmtClock(r.at)}</span>`
       : `${fam > 1 ? `<button class="mini" data-addfam="${r.id}" title="Shift+Enter">+ ทั้งครอบครัว ${fam}</button>` : ''}${inB ? '<span class="muted">ในตะกร้า</span>' : ''}`;
     return `<div class="${cls}" data-id="${r.id}" data-i="${i}">
-      <div class="bib">${esc(r.bib)}</div>
+      <div class="bib">${shirtImg(r.type, 'shirt-sm')}${esc(r.bib)}</div>
       <div><div class="name">${esc(fullName(r))}${r.nn ? ` <span class="muted">(${esc(r.nn)})</span>` : ''}</div>
         <div class="meta">${typeBadge(r.type)}${meta}</div>
         ${r.at ? `<div class="meta">${pickedInfo(r)}</div>` : ''}</div>
@@ -312,7 +322,7 @@
     const m = new Map();
     ids.map((id) => S.runners.get(id)).forEach((r) => { const k = `${r.type}|${r.size}`; m.set(k, (m.get(k) || 0) + 1); });
     return [...m.entries()].sort((a, b) => { const [ta, sa] = a[0].split('|'); const [tb, sb] = b[0].split('|'); return typeSort(ta, tb) || sizeSort(sa, sb); })
-      .map(([k, n]) => { const [t, s] = k.split('|'); return `<span class="pick">${typeBadge(t)} <b>${esc(s)}</b> × ${n}</span>`; }).join('');
+      .map(([k, n]) => { const [t, s] = k.split('|'); return `<span class="pick">${shirtImg(t, 'shirt-xs')}${typeBadge(t)} <b>${esc(s)}</b> × ${n}</span>`; }).join('');
   }
 
   function renderBasket() {
@@ -327,7 +337,7 @@
     $('#basket').innerHTML = S.basket.length ? S.basket.map((id) => {
       const r = S.runners.get(id);
       return `<div class="bitem" data-id="${id}">
-        <div class="bib">${esc(r.bib)}</div>
+        <div class="bib">${shirtImg(r.type, 'shirt-md')}${esc(r.bib)}</div>
         <div><div class="name">${esc(fullName(r))}</div>
           <div class="meta muted" style="font-size:.78rem;display:flex;gap:.4rem;align-items:center;margin-top:.2rem">${typeBadge(r.type)} ${esc(r.room || r.cat || '')}
           <select data-size="${id}" title="เปลี่ยนไซซ์">${sizeOpts(r.size)}</select></div></div>
@@ -428,7 +438,7 @@
   function showRunner(id) {
     const r = S.runners.get(id);
     const sizeOpts = S.sizes.map((s) => `<option ${s.code === r.size ? 'selected' : ''}>${esc(s.code)}</option>`).join('');
-    modal(`<div class="row-between" style="margin:0"><h2>BIB ${esc(r.bib)}</h2>${typeBadge(r.type)}</div>
+    modal(`<div class="detail-head">${shirtImg(r.type, 'shirt-lg')}<div><h2>BIB ${esc(r.bib)}</h2>${typeBadge(r.type)} <span class="size">${esc(r.size)}</span></div></div>
       <dl class="kv">
         <dt>ชื่อ</dt><dd>${esc(fullName(r))}${r.nn ? ` (${esc(r.nn)})` : ''}</dd>
         <dt>ประเภท</dt><dd>${esc(typeName(r.type))} · ${esc(r.cat || '')}</dd>
@@ -506,7 +516,7 @@
     rows.forEach((r) => { if (!byType.has(r.type)) byType.set(r.type, []); byType.get(r.type).push(r); });
     const sum = (arr, k) => arr.reduce((a, r) => a + r[k], 0);
     $('#stockTables').innerHTML = [...byType.entries()].map(([t, list]) => `
-      <div class="stock-type"><h3>${typeBadge(t)} ${esc(typeName(t))}</h3>
+      <div class="stock-type"><h3>${shirtImg(t, 'shirt-md')}${typeBadge(t)} ${esc(typeName(t))}</h3>
       <table><thead><tr><th>ไซซ์</th><th>สั่งจากใบสมัคร</th><th>เผื่อ</th><th>ต้องผลิต</th><th>โรงงานส่งแล้ว</th><th>แจกแล้ว</th><th>ในมือ</th><th>ยังไม่มารับ</th><th>ขาด</th></tr></thead>
       <tbody>${list.map((r) => `<tr class="${r.short > 0 ? 'short' : ''}"><td><b>${esc(r.size)}</b></td><td>${r.ordered}</td>
         <td>${isAdmin() ? `<input class="extra" type="number" min="0" value="${r.extra}" data-t="${esc(r.type)}" data-s="${esc(r.size)}">` : r.extra}</td>

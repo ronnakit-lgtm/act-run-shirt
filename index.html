@@ -13,7 +13,7 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <span class="brand-mark">ACT</span>
+        <img class="brand-logo" src="assets/img/act-logo.png" alt="ACT" width="31" height="38">
         <span>ACT RUN FOR TEACHER<strong>ระบบรับเสื้อ &amp; BIB</strong></span>
       </div>
       <nav id="tabs" hidden>
@@ -37,8 +37,9 @@
     <!-- เข้าระบบ -->
     <section id="view-login" class="view login">
       <div class="card login-card">
-        <p class="eyebrow">ACT RUN FOR TEACHER</p>
+        <img class="login-logo" src="assets/img/rft-2026-logo.png" alt="ACT Run for Teacher">
         <h1>จุดรับเสื้อ &amp; BIB</h1>
+        <div class="login-shirts" id="loginShirts"></div>
         <form id="loginForm">
           <label>ชื่อจุด / โต๊ะ
             <input id="loginStation" required placeholder="เช่น โต๊ะ 1" autocomplete="off">
@@ -69,7 +70,7 @@
       <aside class="pane basket-pane">
         <div class="basket-head">
           <h2>ตะกร้ารับเสื้อ <span id="basketCount" class="count">0</span></h2>
-          <button class="text-button" id="clearBasket">ล้างตะกร้า</button>
+          <span class="actions"><button class="text-button" id="sizeChartBtn">ตารางไซซ์</button><button class="text-button" id="clearBasket">ล้างตะกร้า</button></span>
         </div>
         <div id="familyHint"></div>
         <div id="basket" class="basket"></div>
