@@ -31,3 +31,5 @@
 ## ข้อมูลทดลอง
 `supabase/seed_demo.sql` สร้างนักวิ่งปลอม 2,000 คน ลบทิ้งด้วย
 `delete from rs_events where name like '%ทดลอง%';`
+
+เว็บจริง: https://act-run-shirt.vercel.app (อัปเดตอัตโนมัติเมื่อ push ขึ้น main)
