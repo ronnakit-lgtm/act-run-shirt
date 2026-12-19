@@ -72,7 +72,7 @@
     const f = $('#modalCard [autofocus]') || $('#modalCard button');
     f && f.focus();
   }
-  function closeModal() { $('#modal').hidden = true; if (S.view === 'pickup') $('#q').focus(); }
+  function closeModal() { $('#modal').hidden = true; if (S.view === 'pickup') focusQ(); }
   $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 
   async function sha256(s) {
@@ -183,13 +183,16 @@
     S.view = v;
     $$('#tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
     ['pickup', 'stock', 'history', 'tools'].forEach((n) => ($(`#view-${n}`).hidden = n !== v));
-    if (v === 'pickup') { renderResults(); renderBasket(); setTimeout(() => { $('#q').focus(); $('#q').select(); }, 0); }
+    if (v === 'pickup') { renderResults(); renderBasket(); setTimeout(() => focusQ(true), 0); }
     if (v === 'stock') loadStock();
     if (v === 'history') loadHistory();
   }
   $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) showView(b.dataset.view); });
 
   // ---------- search ----------
+  const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const focusQ = (sel) => { if (TOUCH) return; $('#q').focus(); if (sel) $('#q').select(); };
+  if (matchMedia('(max-width: 640px)').matches) $('#q').placeholder = 'ค้นหา BIB · รหัส · ชื่อ · เบอร์ · ห้อง';
   const ROOM_RE = /^(ป|ม)\.?\s*(\d)\s*\/\s*(\d{1,2})$/;
   let searchSeq = 0;
   async function search(q) {
@@ -308,7 +311,7 @@
     }
     if (clearSearch && lastSearch.mode !== 'room') $('#q').value = '';
     renderResults(); renderBasket();
-    $('#q').focus();
+    focusQ();
     if (n > 1) toast(`เพิ่ม ${n} คนลงตะกร้า`);
   }
   function addFamily(id) {
@@ -316,7 +319,7 @@
     addToBasket(k ? S.byAccount.get(k) : [id], true);
   }
   function removeFromBasket(id) { S.basket = S.basket.filter((x) => x !== id); renderBasket(); renderResults(false); }
-  $('#clearBasket').addEventListener('click', () => { S.basket = []; renderBasket(); renderResults(false); $('#q').focus(); });
+  $('#clearBasket').addEventListener('click', () => { S.basket = []; renderBasket(); renderResults(false); focusQ(); });
 
   function pickSummary(ids) {
     const m = new Map();
@@ -355,11 +358,13 @@
     $('#familyHint').querySelector('[data-addextra]')?.addEventListener('click', () => addToBasket([...extra], false));
 
     const has = S.basket.length > 0;
+    $('.basket-pane').classList.toggle('has-items', has); if (!has) $('.basket-pane').classList.remove('open');
     $('#selfBtn').disabled = !has; $('#proxyBtn').disabled = !has;
     $('#selfBtn').innerHTML = `<kbd>F1</kbd> มารับเอง${S.basket.length > 1 ? ` (${S.basket.length})` : ''}`;
     if (!has) $('#proxyForm').hidden = true;
   }
 
+  $('#basketHead').addEventListener('click', (e) => { if (e.target.closest('button')) return; $('.basket-pane').classList.toggle('open'); });
   $('#basket').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) removeFromBasket(+b.dataset.rm); });
   $('#basket').addEventListener('change', async (e) => {
     const sel = e.target.closest('[data-size]'); if (!sel) return;
@@ -382,7 +387,7 @@
   $('#proxyBtn').addEventListener('click', openProxy);
   function openProxy() {
     if (!S.basket.length) return;
-    $('#proxyForm').hidden = false; $('#proxyNick').focus();
+    $('#proxyForm').hidden = false; $('.basket-pane').classList.add('open'); $('#proxyNick').focus();
   }
   $('#proxyNick').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#proxyPhone').focus(); } });
   $('#proxyForm').addEventListener('submit', (e) => { e.preventDefault(); confirmPickup('proxy'); });
@@ -431,7 +436,7 @@
     clearTimeout(showSuccess._t);
     showSuccess._t = setTimeout(hideSuccess, 2200);
   }
-  function hideSuccess() { $('#success').hidden = true; if (S.view === 'pickup') $('#q').focus(); }
+  function hideSuccess() { $('#success').hidden = true; if (S.view === 'pickup') focusQ(); }
   $('#success').addEventListener('click', hideSuccess);
 
   // ---------- runner detail (already picked / size change / undo) ----------
@@ -478,8 +483,8 @@
     if (S.view !== 'pickup' || !S.role) return;
     if (e.key === 'F1') { e.preventDefault(); confirmPickup('self'); }
     else if (e.key === 'F2') { e.preventDefault(); openProxy(); }
-    else if (e.key === 'F3' || (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
-    else if (e.key === 'Escape' && document.activeElement !== $('#q')) { $('#proxyForm').hidden = true; $('#q').focus(); }
+    else if (e.key === 'F3' || (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); focusQ(); $('#q').select(); }
+    else if (e.key === 'Escape' && document.activeElement !== $('#q')) { $('#proxyForm').hidden = true; focusQ(); }
   });
 
   // ---------- stock ----------

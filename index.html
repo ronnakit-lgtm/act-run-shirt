@@ -2,7 +2,11 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="รับเสื้อ ACT">
   <title>ระบบรับเสื้อ & BIB · ACT Run for Teacher</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -20,10 +24,10 @@
         <span>ACT RUN FOR TEACHER<strong>ระบบรับเสื้อ &amp; BIB</strong></span>
       </div>
       <nav id="tabs" hidden>
-        <button data-view="pickup" class="tab active">จุดรับเสื้อ</button>
-        <button data-view="stock" class="tab">สต็อกเสื้อ</button>
-        <button data-view="history" class="tab">ประวัติ</button>
-        <button data-view="tools" class="tab">เครื่องมือ</button>
+        <button data-view="pickup" class="tab active"><span class="ico">👕</span><span>จุดรับเสื้อ</span></button>
+        <button data-view="stock" class="tab"><span class="ico">📦</span><span>สต็อกเสื้อ</span></button>
+        <button data-view="history" class="tab"><span class="ico">🕘</span><span>ประวัติ</span></button>
+        <button data-view="tools" class="tab"><span class="ico">🛠️</span><span>เครื่องมือ</span></button>
       </nav>
       <div class="actions" id="session" hidden>
         <span class="sync" id="sync"><i></i><span>กำลังเชื่อมต่อ…</span></span>
@@ -71,8 +75,8 @@
       </div>
 
       <aside class="pane basket-pane">
-        <div class="basket-head">
-          <h2>ตะกร้ารับเสื้อ <span id="basketCount" class="count">0</span></h2>
+        <div class="basket-head" id="basketHead">
+          <h2>ตะกร้ารับเสื้อ <span id="basketCount" class="count">0</span> <span class="sheet-toggle" aria-hidden="true"></span></h2>
           <span class="actions"><button class="text-button" id="sizeChartBtn">ตารางไซซ์</button><button class="text-button" id="clearBasket">ล้างตะกร้า</button></span>
         </div>
         <div id="familyHint"></div>

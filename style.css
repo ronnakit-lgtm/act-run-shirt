@@ -191,9 +191,126 @@ td input.extra { width: 4.5rem; padding: .25rem .4rem; text-align: right; }
 .modal-card.wide { width: min(920px, 100%); }
 .modal-card.wide th, .modal-card.wide td { text-align: center; padding: .35rem; }
 
+.tab .ico, .sheet-toggle { display: none; }
+
 @media (max-width: 960px) {
   .pickup { grid-template-columns: 1fr; }
   .basket-pane { position: static; max-height: none; }
+}
+
+/* ---------- มือถือ (iPhone) ---------- */
+@media (hover: none) and (pointer: coarse) {
+  .hint-row, .searchbox kbd, .button kbd { display: none; }
+}
+@media (max-width: 640px) {
+  :root { --nav-h: 62px; --safe-b: env(safe-area-inset-bottom, 0px); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { -webkit-tap-highlight-color: transparent; }
+  /* ช่องกรอกต้อง ≥16px ไม่งั้น iPhone ซูมเข้าเองตอนแตะ */
+  input, select, textarea, .bitem select { font-size: 16px; }
+  .hint-row, .searchbox kbd, .button kbd { display: none; }
+
+  /* หัวเว็บ: แถวเดียว บาง ๆ */
+  .site-header { padding-top: env(safe-area-inset-top, 0px); }
+  .header-inner { padding: 8px 14px; gap: 8px; flex-wrap: nowrap; }
+  .brand { font-size: .78rem; gap: 8px; min-width: 0; }
+  .brand > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand strong { font-size: .64rem; }
+  .brand-logo { height: 30px; }
+  .actions#session { gap: 8px; flex-wrap: nowrap; flex-shrink: 0; }
+  .sync span { display: none; }
+  .chip { padding: .3rem .55rem; font-size: .8rem; max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #logoutBtn { font-size: .78rem; }
+  .setup-banner { padding: .35rem 14px; font-size: .76rem; line-height: 1.4; }
+
+  /* แท็บย้ายไปเป็นแถบล่างแบบแอป */
+  nav#tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    background: #121318f2; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+    padding: 4px 6px calc(4px + var(--safe-b)); }
+  nav#tabs[hidden] { display: none; }
+  .tab { display: grid; justify-items: center; gap: 1px; padding: .35rem .2rem; border-radius: 12px; font-size: .72rem; min-height: 52px; }
+  .tab .ico { display: block; font-size: 1.25rem; line-height: 1.2; }
+  .tab.active { background: transparent; color: var(--accent); }
+  .tab.active .ico { filter: drop-shadow(0 0 6px #c9f23a88); }
+  .tab:hover { border-color: transparent; }
+
+  .view { padding: 12px 12px calc(var(--nav-h) + var(--safe-b) + 24px); }
+  .login { min-height: auto; padding-top: 18px; }
+  .login-card { padding: 1.4rem 1.1rem; }
+  .login-shirts .shirt { width: 50px; height: 54px; }
+  h1 { font-size: 1.55rem; }
+
+  /* ค้นหา */
+  .searchbox input { font-size: 17px; padding: .85rem 1rem; border-radius: 14px; }
+  .results { margin-top: .7rem; }
+  .room-bar { flex-wrap: wrap; padding: .65rem .8rem; }
+  .room-bar .button { width: 100%; }
+
+  /* การ์ดนักวิ่ง: ชื่อเต็ม ไม่โดนตัด */
+  .runner { grid-template-columns: 4rem minmax(0, 1fr) auto; gap: .6rem; padding: .65rem .7rem; align-items: start; }
+  .runner .bib { font-size: 1.05rem; }
+  .runner .name { white-space: normal; line-height: 1.35; }
+  .runner .meta { font-size: .74rem; gap: .2rem .45rem; }
+  .runner .right { flex-direction: column-reverse; align-items: flex-end; gap: .4rem; }
+  .runner .right .mini { font-size: .72rem; padding: .3rem .55rem; }
+  .runner .badge-done { font-size: .72rem; text-align: right; }
+  .size { font-size: 1.15rem; min-width: 2.8rem; }
+
+  /* ตะกร้า: แผ่นลอยด้านล่าง เหนือแถบแท็บ */
+  .basket-pane { position: fixed; left: 8px; right: 8px; bottom: calc(var(--nav-h) + var(--safe-b) + 6px); top: auto; z-index: 14;
+    max-height: calc(100dvh - var(--nav-h) - var(--safe-b) - 90px); padding: .7rem .8rem; gap: .55rem; overflow: auto;
+    background: #1a1b20f7; border-color: var(--input-line); box-shadow: 0 -10px 30px #000b; border-radius: 18px; }
+  .basket-head h2 { font-size: 1rem; display: flex; align-items: center; gap: .3rem; }
+  .basket-head .text-button { font-size: .78rem; }
+  .basket-head .actions { gap: .7rem; }
+  .sheet-toggle { display: inline-block; width: 1.4rem; text-align: center; color: var(--muted); font-size: .8rem; }
+  .sheet-toggle::after { content: "▲"; }
+  .basket-pane.open .sheet-toggle::after { content: "▼"; }
+  .basket-pane:not(.has-items) #basket, .basket-pane:not(.has-items) .confirm-box, .basket-pane:not(.has-items) #clearBasket, .basket-pane:not(.has-items) .sheet-toggle { display: none; }
+  .basket-pane:not(.open) #basket { display: none; }
+  .basket-pane.has-items:not(.open) .sheet-toggle::before { content: "ดูรายชื่อ "; font-size: .7rem; }
+  .basket-pane.has-items:not(.open) .sheet-toggle { width: auto; }
+  .basket-pane.has-items #basketHead { cursor: pointer; }
+  .confirm-box { padding-top: .55rem; gap: .55rem; }
+  .mode { padding: .85rem .5rem; font-size: 1.02rem; min-height: 52px; }
+  .family { font-size: .8rem; padding: .5rem .6rem; }
+  .pick { font-size: .85rem; padding: .25rem .45rem; }
+  .bitem { grid-template-columns: 3.4rem minmax(0,1fr) auto auto; gap: .5rem; padding: .5rem .55rem; }
+  .bitem .bib { font-size: 1.15rem; }
+  .bitem .shirt-md { width: 34px; height: 36px; }
+  .bitem .name { white-space: normal; font-size: .86rem; }
+  .bitem .size { font-size: 1.3rem; min-width: 3rem; }
+  .x { font-size: 1.6rem; padding: 0 .35rem; min-width: 36px; min-height: 36px; }
+  /* เว้นที่ให้ผลค้นหาไม่โดนแผ่นตะกร้าบัง */
+  #view-pickup .search-pane { padding-bottom: 7.5rem; }
+  #view-pickup .search-pane:has(~ .basket-pane.has-items) { padding-bottom: 15rem; }
+  .grid2 { grid-template-columns: 1fr; }
+
+  /* สต็อก / ประวัติ / เครื่องมือ */
+  .kpis { grid-template-columns: 1fr 1fr; gap: .55rem; }
+  .kpi { padding: .8rem .85rem; }
+  .kpi .v { font-size: 1.55rem; }
+  .inline-form > input, .inline-form > select, .inline-form > .button { width: 100%; }
+  .card { padding: 1rem; }
+  table { font-size: .84rem; }
+  th, td { padding: .45rem .5rem; }
+  .row-between { margin: .9rem 0 .6rem; }
+  .row-between h2 { font-size: 1.05rem; }
+  #historyFilter { width: 100%; }
+  .hrow { grid-template-columns: auto 1fr; gap: .2rem .7rem; padding: .6rem .5rem; font-size: .85rem; }
+  .hrow > :nth-child(n+3) { grid-column: 1 / -1; }
+
+  /* กล่องข้อความ: ขึ้นจากด้านล่าง */
+  .modal { place-items: end center; padding: 0; }
+  .modal-card { width: 100%; max-height: 88dvh; border-radius: 20px 20px 0 0; padding: 1.2rem 1.1rem calc(1.2rem + var(--safe-b)); }
+  .modal-card .actions { justify-content: stretch; }
+  .modal-card .actions .button { flex: 1; }
+  .kv { grid-template-columns: 6.5rem 1fr; font-size: .88rem; }
+  .detail-head .shirt-lg { width: 84px; height: 90px; }
+  .detail-head h2 { font-size: 1.25rem; }
+  .toast { bottom: calc(var(--nav-h) + var(--safe-b) + 14px); width: max-content; max-width: calc(100vw - 24px); font-size: .9rem; }
+  .success .big { font-size: 2.4rem; }
+  .success { padding: 1rem; }
 }
 
 @media print {
