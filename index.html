@@ -124,11 +124,29 @@
 
     <!-- ประวัติ -->
     <section id="view-history" class="view" hidden>
-      <div class="row-between">
-        <h2>ประวัติล่าสุด</h2>
-        <input id="historyFilter" placeholder="กรอง BIB / ชื่อ / โต๊ะ">
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" data-hv="pickups">รายการรับเสื้อ <span class="count" id="hPickCount">0</span></button>
+        <button class="seg-btn" data-hv="log">บันทึกการทำงาน</button>
       </div>
-      <div id="historyList"></div>
+      <div id="hPickups">
+        <div class="hstats" id="hStats"></div>
+        <div class="hbar">
+          <input id="pickFilter" placeholder="ค้นหา BIB / ชื่อ / คนรับแทน / เบอร์ / โต๊ะ / ห้อง" autocomplete="off">
+          <select id="pickMode">
+            <option value="">ทุกแบบ</option>
+            <option value="self">มารับเอง</option>
+            <option value="proxy">รับแทน</option>
+            <option value="nocopy">รับแทน · ยังไม่มีสำเนาบัตร</option>
+          </select>
+          <select id="pickDay"></select>
+          <button class="button outline compact" id="pickExport">⬇ ส่งออก CSV</button>
+        </div>
+        <div id="pickList2" class="plist"></div>
+      </div>
+      <div id="hLog" hidden>
+        <div class="hbar"><input id="historyFilter" placeholder="กรอง BIB / ชื่อ / โต๊ะ"></div>
+        <div id="historyList"></div>
+      </div>
     </section>
 
     <!-- เครื่องมือ -->

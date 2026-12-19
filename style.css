@@ -193,6 +193,42 @@ td input.extra { width: 4.5rem; padding: .25rem .4rem; text-align: right; }
 
 .tab .ico, .sheet-toggle { display: none; }
 
+/* ประวัติ: รายการรับเสื้อ */
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); margin-bottom: .9rem; }
+.seg-btn { border: 0; background: transparent; padding: .5rem 1rem; border-radius: 999px; font-weight: 750; font-size: .9rem; display: inline-flex; align-items: center; gap: .3rem; }
+.seg-btn .count { font-size: .78rem; min-width: 1.6rem; height: 1.6rem; margin: 0; background: var(--surface-raised); color: var(--text); }
+.seg-btn.active { background: var(--accent); color: var(--ink); }
+.seg-btn.active .count { background: var(--ink); color: var(--accent); }
+.hstats { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; font-size: .9rem; color: var(--muted); margin-bottom: .7rem; }
+.hstats b { color: var(--text); font-size: 1.05rem; }
+.warn { color: var(--orange) !important; }
+.hbar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; align-items: center; }
+.hbar input { flex: 1 1 260px; }
+.plist { display: grid; gap: .4rem; }
+.prow { display: grid; grid-template-columns: 4rem 5.5rem minmax(0, 1fr) minmax(0, 14rem) 1rem; gap: .8rem; align-items: center; text-align: left; width: 100%;
+  padding: .6rem .8rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.prow:hover { border-color: var(--teal); background: var(--surface-raised); }
+.ptime { font-weight: 800; font-size: .95rem; display: grid; line-height: 1.2; }
+.ptime small, .pwho small { color: var(--muted); font-weight: 500; font-size: .74rem; display: block; }
+.pbib { display: flex; align-items: center; gap: .35rem; font: 900 1.1rem/1 "Arial Narrow", system-ui, sans-serif; }
+.pmain { display: grid; gap: .2rem; min-width: 0; }
+.pname { font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pmeta { font-size: .8rem; color: var(--muted); }
+.psize { color: var(--text); background: var(--paper); color: var(--ink); padding: .05rem .4rem; border-radius: 6px; }
+.grp { color: var(--teal); font-weight: 700; }
+.pwho { font-size: .86rem; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.pwho b { color: var(--lime); }
+.pwho.is-proxy b { color: var(--gold); }
+.pgo { color: var(--muted); font-size: 1.4rem; line-height: 1; }
+.hrow.clickable { cursor: pointer; }
+.hrow.clickable:hover { background: var(--surface); }
+.act-edit_pickup { color: var(--gold); }
+.radio-card { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .85rem; border: 1px solid var(--input-line); border-radius: 12px; font-size: 1rem; color: var(--text); cursor: pointer; }
+.radio-card:has(input:checked) { border-color: var(--lime); background: #c9f23a1c; }
+.radio-card input { accent-color: var(--lime); width: 1.1rem; height: 1.1rem; }
+.kv a { color: var(--teal); }
+.modal-card .actions { flex-wrap: wrap; }
+
 @media (max-width: 960px) {
   .pickup { grid-template-columns: 1fr; }
   .basket-pane { position: static; max-height: none; }
@@ -297,6 +333,21 @@ td input.extra { width: 4.5rem; padding: .25rem .4rem; text-align: right; }
   .row-between { margin: .9rem 0 .6rem; }
   .row-between h2 { font-size: 1.05rem; }
   #historyFilter { width: 100%; }
+  .seg { display: flex; width: 100%; }
+  .seg-btn { flex: 1; justify-content: center; padding: .55rem .5rem; font-size: .86rem; }
+  .hbar input { flex-basis: 100%; }
+  .hbar select { flex: 1 1 40%; }
+  .hbar .button { flex: 1 1 100%; }
+  .hstats { font-size: .82rem; gap: .3rem .9rem; }
+  .prow { grid-template-columns: 3.4rem minmax(0, 1fr) 1rem; grid-template-areas: "time main go" "bib who go"; gap: .3rem .7rem; padding: .65rem .7rem; }
+  .ptime { grid-area: time; font-size: .88rem; }
+  .pbib { grid-area: bib; font-size: .95rem; }
+  .pbib .shirt-xs { display: none; }
+  .pmain { grid-area: main; }
+  .pname { white-space: normal; font-size: .92rem; }
+  .pwho { grid-area: who; font-size: .8rem; }
+  .pwho small { display: inline; margin-left: .3rem; }
+  .pgo { grid-area: go; align-self: center; }
   .hrow { grid-template-columns: auto 1fr; gap: .2rem .7rem; padding: .6rem .5rem; font-size: .85rem; }
   .hrow > :nth-child(n+3) { grid-column: 1 / -1; }
 

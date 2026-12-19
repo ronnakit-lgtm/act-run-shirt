@@ -163,6 +163,7 @@
       if (res.runners.length) {
         mergeRunners(res.runners);
         if (S.view === 'pickup') { renderResults(false); renderBasket(); }
+        if (S.view === 'history' && hView === 'pickups' && $('#modal').hidden) renderPickups();
       }
       if (S.view === 'stock' && !document.activeElement?.classList.contains('extra')) loadStock(true);
     } catch (err) {
@@ -185,7 +186,7 @@
     ['pickup', 'stock', 'history', 'tools'].forEach((n) => ($(`#view-${n}`).hidden = n !== v));
     if (v === 'pickup') { renderResults(); renderBasket(); setTimeout(() => focusQ(true), 0); }
     if (v === 'stock') loadStock();
-    if (v === 'history') loadHistory();
+    if (v === 'history') showHistory();
   }
   $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) showView(b.dataset.view); });
 
@@ -442,6 +443,7 @@
   // ---------- runner detail (already picked / size change / undo) ----------
   function showRunner(id) {
     const r = S.runners.get(id);
+    const grpMates = r.at && r.grp ? [...S.runners.values()].filter((m) => m.grp === r.grp && m.id !== r.id) : [];
     const sizeOpts = S.sizes.map((s) => `<option ${s.code === r.size ? 'selected' : ''}>${esc(s.code)}</option>`).join('');
     modal(`<div class="detail-head">${shirtImg(r.type, 'shirt-lg')}<div><h2>BIB ${esc(r.bib)}</h2>${typeBadge(r.type)} <span class="size">${esc(r.size)}</span></div></div>
       <dl class="kv">
@@ -452,27 +454,32 @@
         ${r.sid ? `<dt>รหัสนักเรียน</dt><dd>${esc(r.sid)}</dd>` : ''}
         ${r.nid4 ? `<dt>เลขบัตร</dt><dd>•••••••••${esc(r.nid4)}</dd>` : ''}
         ${r.acc ? `<dt>บัญชีผู้สมัคร</dt><dd>${esc(r.acc)} ${esc(r.accph || '')}</dd>` : ''}
-        <dt>สถานะ</dt><dd>${r.at ? `<span class="badge-done">✓ ${pickedInfo(r)}</span>${r.mode === 'proxy' ? `<br><span class="muted">สำเนาบัตร: ${r.pcopy ? 'ได้รับแล้ว' : 'ไม่ได้รับ'}</span>` : ''}` : 'ยังไม่รับ'}</dd>
+        <dt>สถานะ</dt><dd>${r.at ? `<span class="badge-done">✓ รับแล้ว ${fmtTime(r.at)}</span>` : 'ยังไม่รับ'}</dd>
+        ${r.at ? `<dt>ใครรับ</dt><dd>${r.mode === 'proxy' ? `<b>รับแทน</b> · ${esc(r.pnn || '')} · <a href="tel:${esc(r.pph || '')}">${esc(r.pph || '')}</a><br><span class="muted">สำเนาบัตร: ${r.pcopy ? 'ได้รับแล้ว' : '<span class="warn">ไม่ได้รับ</span>'}</span>` : '<b>มารับเอง</b>'}</dd>
+          <dt>จุดรับ</dt><dd>${esc(r.st || '-')}</dd>` : ''}
+        ${grpMates.length ? `<dt>รับพร้อมกัน</dt><dd>${grpMates.map((m) => `<button class="mini" data-goto="${m.id}">${esc(m.bib)} ${esc(m.fn)}</button>`).join(' ')}</dd>` : ''}
       </dl>
       <div class="inline-form"><span class="muted">เปลี่ยนไซซ์ (เช่น มาขอเปลี่ยนตัว):</span><select id="mSize">${sizeOpts}</select><button class="button outline compact" id="mSizeBtn">บันทึกไซซ์</button></div>
       <div class="actions">
-        ${r.at ? `<button class="button outline compact danger-btn" id="mUndo">ยกเลิกการรับ</button>` : `<button class="button compact" id="mAdd">ใส่ตะกร้า</button>`}
+        ${r.at ? `<button class="button outline compact danger-btn" id="mUndo">🗑 ลบรายการรับ</button><button class="button outline compact" id="mEdit">✎ แก้ไขรายการรับ</button>` : `<button class="button compact" id="mAdd">ใส่ตะกร้า</button>`}
         <button class="button outline compact" id="mClose" autofocus>ปิด</button>
       </div>`, (el) => {
       $('#mClose', el).onclick = closeModal;
-      $('#mSizeBtn', el).onclick = async () => { await changeSize(id, $('#mSize', el).value); closeModal(); renderResults(false); renderBasket(); };
+      $('#mSizeBtn', el).onclick = async () => { await changeSize(id, $('#mSize', el).value); closeModal(); refreshAfterChange(); };
       $('#mAdd', el) && ($('#mAdd', el).onclick = () => { closeModal(); addToBasket([id], true); });
       $('#mUndo', el) && ($('#mUndo', el).onclick = () => undoPickup(id));
+      $('#mEdit', el) && ($('#mEdit', el).onclick = () => editPickup(id));
+      $$('[data-goto]', el).forEach((b) => (b.onclick = () => showRunner(+b.dataset.goto)));
     });
   }
 
   async function undoPickup(id) {
     const r = S.runners.get(id);
-    if (!confirm(`ยกเลิกการรับเสื้อของ BIB ${r.bib} ${fullName(r)}?\n(ใช้เมื่อกดผิด หรือยังไม่ได้ให้ของจริง)`)) return;
+    if (!confirm(`ลบรายการรับเสื้อของ BIB ${r.bib} ${fullName(r)}?\n\nสถานะจะกลับเป็น "ยังไม่รับ" และคืนเสื้อ 1 ตัวเข้าสต็อก\n(ใช้เมื่อกดผิด หรือยังไม่ได้ให้ของจริง — ประวัติยังเก็บไว้)`)) return;
     try {
       const res = await api('rs_undo_pickup', { p_id: id, p_station: S.station });
-      mergeRunners([res]); closeModal(); toast(`ยกเลิกการรับของ BIB ${r.bib} แล้ว`);
-      renderResults(false); if (S.view === 'history') loadHistory();
+      mergeRunners([res]); closeModal(); toast(`ลบรายการรับของ BIB ${r.bib} แล้ว — คืนเข้าสต็อก`);
+      refreshAfterChange();
     } catch (err) { toast(err.message, true, 5000); }
   }
 
@@ -554,9 +561,76 @@
     } catch (err) { toast(err.message, true); }
   });
 
-  // ---------- history ----------
+  // ---------- history: รายการรับเสื้อ + บันทึกการทำงาน ----------
   let historyCache = [];
-  const ACT = { pickup: 'รับเสื้อ', undo: 'ยกเลิกรับ', size_change: 'เปลี่ยนไซซ์', delivery: 'ของเข้า', import: 'นำเข้ารายชื่อ' };
+  let hView = 'pickups';
+  const PICK_LIMIT = 400;
+  const ACT = { pickup: 'รับเสื้อ', undo: 'ลบรายการรับ', edit_pickup: 'แก้ไขรายการรับ', size_change: 'เปลี่ยนไซซ์', delivery: 'ของเข้า', import: 'นำเข้ารายชื่อ' };
+  const dayKey = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const whoText = (r) => r.mode === 'proxy' ? `รับแทน: ${r.pnn || ''} ${r.pph || ''}`.trim() : 'มารับเอง';
+
+  function showHistory() {
+    $$('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.hv === hView));
+    $('#hPickups').hidden = hView !== 'pickups'; $('#hLog').hidden = hView !== 'log';
+    if (hView === 'pickups') renderPickups(); else loadHistory();
+  }
+  $$('.seg-btn').forEach((b) => b.addEventListener('click', () => { hView = b.dataset.hv; showHistory(); }));
+
+  function pickedRunners() {
+    return [...S.runners.values()].filter((r) => r.at).sort((a, b) => b.at.localeCompare(a.at) || a.bib.localeCompare(b.bib));
+  }
+  function filteredPickups() {
+    const f = norm($('#pickFilter').value), m = $('#pickMode').value, d = $('#pickDay').value;
+    return pickedRunners().filter((r) => {
+      if (m === 'self' && r.mode !== 'self') return false;
+      if (m === 'proxy' && r.mode !== 'proxy') return false;
+      if (m === 'nocopy' && !(r.mode === 'proxy' && !r.pcopy)) return false;
+      if (d && dayKey(r.at) !== d) return false;
+      if (f && !(r._s.includes(f) || norm(`${r.pnn} ${r.pph} ${r.st}`).includes(f))) return false;
+      return true;
+    });
+  }
+  function renderPickups() {
+    const all = pickedRunners();
+    $('#hPickCount').textContent = all.length;
+    // ตัวเลือกวัน
+    const days = [...new Set(all.map((r) => dayKey(r.at)))];
+    const curDay = $('#pickDay').value;
+    $('#pickDay').innerHTML = `<option value="">ทุกวัน</option>` + days.map((d) => `<option value="${d}" ${d === curDay ? 'selected' : ''}>${new Date(d + 'T00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</option>`).join('');
+    const list = filteredPickups();
+    const self = list.filter((r) => r.mode === 'self').length, proxy = list.length - self;
+    const nocopy = list.filter((r) => r.mode === 'proxy' && !r.pcopy).length;
+    $('#hStats').innerHTML = `<span><b>${list.length}</b> คน</span><span>มารับเอง <b>${self}</b></span><span>รับแทน <b>${proxy}</b></span>${nocopy ? `<span class="warn">ยังไม่มีสำเนาบัตร <b>${nocopy}</b></span>` : ''}`;
+    // นับขนาดกลุ่มที่รับพร้อมกัน
+    const grpN = new Map(); all.forEach((r) => r.grp && grpN.set(r.grp, (grpN.get(r.grp) || 0) + 1));
+    $('#pickList2').innerHTML = list.length ? list.slice(0, PICK_LIMIT).map((r) => {
+      const g = grpN.get(r.grp) || 1;
+      return `<button class="prow" data-rid="${r.id}">
+        <span class="ptime">${fmtClock(r.at)}<small>${new Date(r.at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}</small></span>
+        <span class="pbib">${shirtImg(r.type, 'shirt-xs')}<b>${esc(r.bib)}</b></span>
+        <span class="pmain"><span class="pname">${esc(fullName(r))}${r.nn ? ` <span class="muted">(${esc(r.nn)})</span>` : ''}</span>
+          <span class="pmeta">${typeBadge(r.type)} <b class="psize">${esc(r.size)}</b>${r.room ? ` · ${esc(r.room)}` : ''}${g > 1 ? ` · <span class="grp">กลุ่ม ${g} คน</span>` : ''}</span></span>
+        <span class="pwho ${r.mode === 'proxy' ? 'is-proxy' : ''}">${r.mode === 'proxy' ? `<b>รับแทน</b> ${esc(r.pnn || '')}<small>${esc(r.pph || '')}${r.pcopy ? '' : ' · <span class="warn">ไม่มีสำเนาบัตร</span>'}</small>` : '<b>มารับเอง</b>'}<small>${esc(r.st || '')}</small></span>
+        <span class="pgo" aria-hidden="true">›</span>
+      </button>`;
+    }).join('') + (list.length > PICK_LIMIT ? `<div class="muted" style="text-align:center;padding:.8rem">แสดง ${PICK_LIMIT} จาก ${list.length} คน — พิมพ์ค้นหาเพื่อเจาะจง หรือกดส่งออก CSV เพื่อดูทั้งหมด</div>` : '')
+      : `<div class="empty">${all.length ? 'ไม่พบรายการตามที่ค้นหา' : 'ยังไม่มีใครรับเสื้อ'}</div>`;
+  }
+  ['input', 'change'].forEach((ev) => { $('#pickFilter').addEventListener(ev, renderPickups); });
+  $('#pickMode').addEventListener('change', renderPickups);
+  $('#pickDay').addEventListener('change', renderPickups);
+  $('#pickList2').addEventListener('click', (e) => { const b = e.target.closest('[data-rid]'); if (b) showRunner(+b.dataset.rid); });
+
+  $('#pickExport').addEventListener('click', () => {
+    const list = filteredPickups();
+    if (!list.length) return toast('ไม่มีรายการให้ส่งออก', true);
+    const head = ['เวลารับ', 'BIB', 'ชื่อ', 'นามสกุล', 'ชื่อเล่น', 'ประเภท', 'ไซซ์', 'ไซซ์เดิม', 'ห้อง/รุ่น', 'รหัสนักเรียน', 'วิธีรับ', 'ชื่อเล่นคนรับแทน', 'เบอร์คนรับแทน', 'สำเนาบัตร', 'จุดรับ', 'บัญชีผู้สมัคร', 'เบอร์บัญชี'];
+    const lines = list.map((r) => [new Date(r.at).toLocaleString('th-TH'), r.bib, r.fn, r.ln, r.nn, r.type, r.size, r.osize, r.room || r.cat, r.sid,
+      r.mode === 'proxy' ? 'รับแทน' : 'มารับเอง', r.pnn, r.pph, r.mode === 'proxy' ? (r.pcopy ? 'ได้รับ' : 'ไม่ได้รับ') : '', r.st, r.acc, r.accph].map(csvCell).join(','));
+    download(`ประวัติรับเสื้อ_${new Date().toISOString().slice(0, 10)}.csv`, head.join(',') + '\n' + lines.join('\n'));
+    toast(`ส่งออก ${list.length} รายการ`);
+  });
+
   async function loadHistory() {
     try { historyCache = await api('rs_log_recent', { p_limit: 500 }); renderHistory(); }
     catch (err) { toast(err.message, true); }
@@ -564,22 +638,68 @@
   function renderHistory() {
     const f = norm($('#historyFilter').value);
     const list = historyCache.filter((h) => !f || norm(JSON.stringify(h)).includes(f));
+    const who = (o) => o && o.mode === 'proxy' ? `รับแทน ${esc(o.proxy || '')} ${esc(o.phone || '')}` : 'มารับเอง';
     $('#historyList').innerHTML = list.length ? list.map((h) => {
       const d = h.detail || {};
       let txt = '';
       if (h.action === 'pickup') txt = `<b>${esc(d.bib)}</b> ${esc(h.name || '')} · ${esc(d.type)}-${esc(d.size)} · ${d.mode === 'proxy' ? `รับแทน: ${esc(d.proxy)} ${esc(d.phone)}` : 'มารับเอง'}${d.group_size > 1 ? ` · กลุ่ม ${d.group_size} คน` : ''}`;
-      else if (h.action === 'undo') txt = `<b>${esc(d.bib)}</b> ${esc(h.name || '')} · ยกเลิกรายการรับเมื่อ ${fmtTime(d.was_at)}`;
+      else if (h.action === 'undo') txt = `<b>${esc(d.bib)}</b> ${esc(h.name || '')} · ลบรายการที่รับเมื่อ ${fmtTime(d.was_at)}`;
+      else if (h.action === 'edit_pickup') txt = `<b>${esc(d.bib)}</b> ${esc(h.name || '')} · ${who(d.from)} → <b>${who(d.to)}</b>`;
       else if (h.action === 'size_change') txt = `<b>${esc(d.bib)}</b> ${esc(h.name || '')} · ${esc(d.type)} ${esc(d.from)} → <b>${esc(d.to)}</b>`;
       else if (h.action === 'delivery') txt = `${esc(d.type)}-${esc(d.size)} <b>${d.qty > 0 ? '+' : ''}${d.qty}</b> ${esc(d.note || '')}`;
       else if (h.action === 'import') txt = `${d.ok} / ${d.rows} แถว${d.errors ? ` · ผิดพลาด ${d.errors}` : ''}${d.replace ? ' · ล้างของเดิม' : ''}`;
-      const canUndo = h.action === 'pickup' && h.current_at && h.runner_id && S.runners.get(h.runner_id)?.at;
-      return `<div class="hrow"><span class="muted">${fmtTime(h.at)}</span><span class="act act-${esc(h.action)}">${esc(ACT[h.action] || h.action)}</span>
+      const open = h.runner_id && S.runners.get(h.runner_id);
+      return `<div class="hrow ${open ? 'clickable' : ''}" ${open ? `data-rid="${h.runner_id}"` : ''}><span class="muted">${fmtTime(h.at)}</span><span class="act act-${esc(h.action)}">${esc(ACT[h.action] || h.action)}</span>
         <span>${txt} <span class="muted">${esc(h.station || '')}</span></span>
-        <span>${canUndo ? `<button class="mini" data-undo="${h.runner_id}">ยกเลิก</button>` : ''}</span></div>`;
+        <span>${open ? '<span class="pgo">›</span>' : ''}</span></div>`;
     }).join('') : '<div class="empty">ยังไม่มีประวัติ</div>';
   }
   $('#historyFilter').addEventListener('input', renderHistory);
-  $('#historyList').addEventListener('click', (e) => { const b = e.target.closest('[data-undo]'); if (b) undoPickup(+b.dataset.undo); });
+  $('#historyList').addEventListener('click', (e) => { const b = e.target.closest('[data-rid]'); if (b) showRunner(+b.dataset.rid); });
+
+  // แก้ไขรายการรับ
+  function editPickup(id) {
+    const r = S.runners.get(id);
+    modal(`<h2>แก้ไขรายการรับ · BIB ${esc(r.bib)}</h2>
+      <p class="muted">${esc(fullName(r))} · ${esc(r.type)} ${esc(r.size)} · รับเมื่อ ${fmtTime(r.at)}</p>
+      <form id="eForm" style="display:grid;gap:.8rem">
+        <div class="mode-row">
+          <label class="radio-card"><input type="radio" name="eMode" value="self" ${r.mode !== 'proxy' ? 'checked' : ''}> มารับเอง</label>
+          <label class="radio-card"><input type="radio" name="eMode" value="proxy" ${r.mode === 'proxy' ? 'checked' : ''}> รับแทน</label>
+        </div>
+        <div id="eProxy" style="display:grid;gap:.7rem">
+          <div class="grid2">
+            <label>ชื่อเล่นคนมารับ<input id="eNick" value="${esc(r.pnn || '')}" autocomplete="off"></label>
+            <label>เบอร์มือถือคนมารับ<input id="ePhone" inputmode="tel" maxlength="12" value="${esc(r.pph || '')}" autocomplete="off"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="eCopy" ${r.pcopy ? 'checked' : ''}> ได้รับสำเนาบัตรของเจ้าของ + เห็นบัตรคนมารับแล้ว</label>
+        </div>
+        <p class="muted" style="font-size:.8rem">ระบบเก็บค่าก่อนแก้ไว้ในบันทึกการทำงานทุกครั้ง</p>
+        <div class="actions"><button type="button" class="button outline compact" id="eBack">ยกเลิก</button><button class="button compact" type="submit">บันทึกการแก้ไข</button></div>
+      </form>`, (el) => {
+      const sync = () => { $('#eProxy', el).hidden = el.querySelector('[name=eMode]:checked').value !== 'proxy'; };
+      $$('[name=eMode]', el).forEach((x) => x.addEventListener('change', sync)); sync();
+      $('#eBack', el).onclick = () => showRunner(id);
+      $('#eForm', el).onsubmit = async (e) => {
+        e.preventDefault();
+        const mode = el.querySelector('[name=eMode]:checked').value;
+        const nick = $('#eNick', el).value.trim(), phone = $('#ePhone', el).value.replace(/\D/g, '');
+        if (mode === 'proxy') {
+          if (!nick) { toast('กรอกชื่อเล่นคนมารับ', true); $('#eNick', el).focus(); return; }
+          if (!/^0\d{8,9}$/.test(phone)) { toast('เบอร์มือถือไม่ถูกต้อง (ต้องขึ้นต้นด้วย 0 และมี 9–10 หลัก)', true); $('#ePhone', el).focus(); return; }
+        }
+        try {
+          const res = await api('rs_edit_pickup', { p_id: id, p_mode: mode, p_proxy_nickname: nick || null, p_proxy_phone: phone || null, p_id_copy: $('#eCopy', el).checked, p_station: S.station });
+          mergeRunners([res]); toast(`แก้ไขรายการของ BIB ${r.bib} แล้ว`);
+          refreshAfterChange(); showRunner(id);
+        } catch (err) { toast(err.message, true, 5000); }
+      };
+    });
+  }
+  function refreshAfterChange() {
+    if (S.view === 'pickup') { renderResults(false); renderBasket(); }
+    if (S.view === 'history') { if (hView === 'pickups') renderPickups(); else loadHistory(); }
+  }
 
   // ---------- tools: pack list ----------
   $('#packBtn').addEventListener('click', () => {
